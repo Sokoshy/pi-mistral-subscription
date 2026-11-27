@@ -77,6 +77,8 @@ Without a sign-in, this package changes nothing about the `mistral` provider.
 
 Mistral plans include a monthly usage budget shared across Studio, the API and Vibe Code, so this is not a flat rate. The Admin Panel lists sign-in requests as usage type **Vibe Code** and plain API keys as **Completion** (checked 2026-10-31). Pay-as-you-go is off by default.
 
+Mistral's billing docs now state that usage made through non-Mistral products, such as third-party coding tools and harnesses, counts toward the plan's API monthly usage rather than the Vibe & Studio allowance. Pi is such a harness, so this extension sends the Mistral Vibe CLI's User-Agent (`mistral-client-python/Mistral-Vibe/<version>`, see `vibe/utils/http.py` upstream) on `mistral` requests to keep them attributable to Vibe Code. The version is pinned in `src/vibe-headers.ts`; keep it in sync with the shipped CLI.
+
 Pi shows the API-equivalent price of what you use. That figure is not a bill.
 
 ## Model reference
@@ -124,6 +126,7 @@ Project layout:
 - `src/mistral-overlay.ts`: model IDs to hide while signed in.
 - `src/models.ts`: the fixed model list of the deprecated provider.
 - `src/mistral-oauth.ts`: the `/login` flow. It mirrors Mistral Vibe's browser sign-in: it starts a sign-in process on `console.mistral.ai`, polls until you finish in the browser, then exchanges the result for an API key that Pi stores.
+- `src/vibe-headers.ts`: the Mistral Vibe CLI User-Agent sent on `mistral` requests so billing lists them as Vibe Code instead of ordinary API usage.
 - `tests/`: `node:test` suites run through `tsx`.
   The OAuth tests inject a fake `fetch`.
   Streaming tests use a loopback HTTP server to verify serialized requests;
