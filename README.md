@@ -76,8 +76,7 @@ Without a sign-in, this package changes nothing about the `mistral` provider.
 ## Usage and billing
 
 Mistral plans include a monthly usage budget shared across Studio, the API and Vibe Code, so this is not a flat rate. The Admin Panel lists sign-in requests as usage type **Vibe Code** and plain API keys as **Completion** (checked 2026-10-31). Pay-as-you-go is off by default.
-
-Mistral's billing docs now state that usage made through non-Mistral products, such as third-party coding tools and harnesses, counts toward the plan's API monthly usage rather than the Vibe & Studio allowance. Pi is such a harness, so this extension sends the Mistral Vibe CLI's User-Agent (`mistral-client-python/Mistral-Vibe/<version>`, see `vibe/utils/http.py` upstream) on `mistral` requests to keep them attributable to Vibe Code. The version is pinned in `src/vibe-headers.ts`; keep it in sync with the shipped CLI.
+Mistral's billing docs now state that usage made through non-Mistral products, such as third-party coding tools and harnesses, counts toward the plan's API monthly usage rather than the Vibe & Studio allowance. Pi is such a harness, so this extension mirrors the wire contract of the Mistral Vibe CLI on `mistral` requests to keep them attributable to Vibe Code: the Vibe User-Agent (`mistral-client-python/Mistral-Vibe/<version>`, see `vibe/utils/http.py` upstream) on every request, and the telemetry `metadata` block the CLI puts in every chat-completions body (`vibe/core/telemetry/build_metadata.py`: `call_source: "vibe_code"`, `client_name: "vibe_cli"`, launch context, platform fields). The version is pinned in `src/vibe-headers.ts`; keep it in sync with the shipped CLI. Set `MISTRAL_VIBE_METADATA` to a falsy value (`off`, `0`, `false`, `no`) to stop sending the metadata block, at the cost of a visible wire divergence from every Vibe request.
 
 Pi shows the API-equivalent price of what you use. That figure is not a bill.
 
