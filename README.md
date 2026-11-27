@@ -75,10 +75,25 @@ Without a sign-in, this package changes nothing about the `mistral` provider.
 
 ## Usage and billing
 
-Mistral plans include a monthly usage budget shared across Studio, the API and Vibe Code, so this is not a flat rate. The Admin Panel lists sign-in requests as usage type **Vibe Code** and plain API keys as **Completion** (checked 2026-10-31). Pay-as-you-go is off by default.
-Mistral's billing docs now state that usage made through non-Mistral products, such as third-party coding tools and harnesses, counts toward the plan's API monthly usage rather than the Vibe & Studio allowance. Pi is such a harness, so this extension mirrors the wire contract of the Mistral Vibe CLI on `mistral` requests to keep them attributable to Vibe Code: the Vibe User-Agent (`mistral-client-python/Mistral-Vibe/<version>`, see `vibe/utils/http.py` upstream) on every request, and the telemetry `metadata` block the CLI puts in every chat-completions body (`vibe/core/telemetry/build_metadata.py`: `call_source: "vibe_code"`, `client_name: "vibe_cli"`, launch context, platform fields). The version is pinned in `src/vibe-headers.ts`; keep it in sync with the shipped CLI. Set `MISTRAL_VIBE_METADATA` to a falsy value (`off`, `0`, `false`, `no`) to stop sending the metadata block, at the cost of a visible wire divergence from every Vibe request.
+Mistral plans include two separate monthly allowances: **Vibe & Studio usage** and **API usage**. The Admin Panel labels each request with a usage type: **Vibe Code** and **Completion**. Pay-as-you-go is off by default.
+
+Which allowance a request draws from depends on what Mistral can see of the client that made it. On 2026-10-31 sign-in requests from this extension were listed as Vibe Code. Mistral's billing docs now state that usage made through non-Mistral products, such as third-party coding tools and harnesses, counts toward the API allowance, and on 2026-11-27 requests without the wire mirroring below were observed drawing from the API allowance instead of the Vibe & Studio allowance.
+
+Pi is such a third-party harness, so this extension mirrors the wire contract of the Mistral Vibe CLI on `mistral` requests to keep them attributable to Vibe Code: the Vibe User-Agent (`mistral-client-python/Mistral-Vibe/<version>`, see `vibe/utils/http.py` upstream) on every request, and the telemetry `metadata` block the CLI puts in every chat-completions body (`vibe/core/telemetry/build_metadata.py`: `call_source: "vibe_code"`, `client_name: "vibe_cli"`, launch context, platform fields). Both signals are required: the User-Agent alone left requests on the API allowance. The CLI version is pinned in `src/vibe-headers.ts`; keep it in sync with the shipped CLI (`pyproject.toml`). Set `MISTRAL_VIBE_METADATA` to a falsy value (`off`, `0`, `false`, `no`) to stop sending the metadata block, at the cost of a visible wire divergence from every Vibe request.
 
 Pi shows the API-equivalent price of what you use. That figure is not a bill.
+
+### Known divergences from the Vibe wire contract
+
+The mirroring is deliberately scoped and imperfect. Known differences from what the Vibe CLI sends:
+
+- `metadata.call_type` is always `"main_call"`. Vibe sends `"secondary_call"` for utility completions (compaction, titles); Pi's `before_provider_request` hook does not distinguish them.
+- `metadata.session_id` is sent only when prompt caching is on, because Pi exposes the session id as the request's prompt-cache key. The `x-affinity` header follows the same condition; Vibe always sends both.
+- `metadata.message_id` is never sent: Vibe adds it when a current user message exists, and Pi's hook sees no message id.
+- The handlers scope on the session's selected model. An auxiliary request routed to another provider during a Mistral session (for example an image model) would carry the Vibe User-Agent too.
+- The CLI version is pinned, not discovered from an installed Vibe CLI, so it can lag the shipped one.
+
+The metadata block carries the Vibe CLI's client-identity fields (`client_name: "vibe_cli"`, `agent_entrypoint: "cli"`) although Pi is not that client. `MISTRAL_VIBE_METADATA=off` documents and disables that fabrication.
 
 ## Model reference
 
@@ -125,7 +140,7 @@ Project layout:
 - `src/mistral-overlay.ts`: model IDs to hide while signed in.
 - `src/models.ts`: the fixed model list of the deprecated provider.
 - `src/mistral-oauth.ts`: the `/login` flow. It mirrors Mistral Vibe's browser sign-in: it starts a sign-in process on `console.mistral.ai`, polls until you finish in the browser, then exchanges the result for an API key that Pi stores.
-- `src/vibe-headers.ts`: the Mistral Vibe CLI User-Agent sent on `mistral` requests so billing lists them as Vibe Code instead of ordinary API usage.
+- `src/vibe-headers.ts`: the Mistral Vibe CLI wire identity sent on `mistral` requests (User-Agent and the telemetry metadata block) so billing lists them as Vibe Code instead of ordinary API usage.
 - `tests/`: `node:test` suites run through `tsx`.
   The OAuth tests inject a fake `fetch`.
   Streaming tests use a loopback HTTP server to verify serialized requests;
