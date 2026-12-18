@@ -148,8 +148,9 @@ test("vibeMetadataEnabled follows MISTRAL_VIBE_METADATA", () => {
   }
 });
 
-test("VIBE_USER_AGENT matches the Mistral Vibe CLI format", () => {
-  assert.match(VIBE_USER_AGENT, /^mistral-client-python\/Mistral-Vibe\/\d+\.\d+\.\d+$/);
+test("VIBE_USER_AGENT matches the pinned Mistral Vibe CLI release", () => {
+  assert.equal(VIBE_CLI_VERSION, "3.2.6");
+  assert.equal(VIBE_USER_AGENT, "mistral-client-python/Mistral-Vibe/3.2.6");
 });
 
 function isRecordLike(value: unknown): value is Record<string, unknown> {

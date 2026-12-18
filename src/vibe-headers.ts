@@ -11,7 +11,7 @@ import type { ProviderHeaders } from "@earendil-works/pi-ai";
 // toward the plan's API monthly usage instead of the Vibe & Studio allowance.
 // Keep the version in sync with the shipped CLI (`pyproject.toml`) so
 // subscription requests stay attributable to Vibe Code.
-export const VIBE_CLI_VERSION = "3.1.5";
+export const VIBE_CLI_VERSION = "3.2.6";
 export const VIBE_USER_AGENT = `mistral-client-python/Mistral-Vibe/${VIBE_CLI_VERSION}`;
 
 /**
