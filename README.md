@@ -6,7 +6,7 @@
 A [Pi](https://github.com/earendil-works/pi) package that lets you use your Mistral subscription with Pi's built-in `mistral` provider.
 It adds browser sign-in through Mistral AI Studio to `/login`. Pi supplies the model catalog, streaming, and prompt caching. The extension filters a few catalog entries when you sign in.
 
-Install from `main` or a pinned [release tag](https://github.com/5omeOtherGuy/pi-mistral-subscription/releases). Changes land through reviewed pull requests with a passing gate.
+Install from `main` or a pinned [release tag](https://github.com/Sokoshy/pi-mistral-subscription/releases). Changes land through reviewed pull requests with a passing gate.
 
 ## Install
 
@@ -19,10 +19,10 @@ pi install https://github.com/5omeOtherGuy/pi-mistral-subscription
 ```
 
 This follows `main`, and `pi update --extensions` moves it to the latest merged change.
-To stay on a released version instead, pin a tag from the [releases page](https://github.com/5omeOtherGuy/pi-mistral-subscription/releases):
+To stay on a released version instead, pin a tag from the [releases page](https://github.com/Sokoshy/pi-mistral-subscription/releases):
 
 ```sh
-pi install git:github.com/5omeOtherGuy/pi-mistral-subscription@v0.3.0
+pi install git:github.com/Sokoshy/pi-mistral-subscription@v0.4.0
 ```
 
 `pi update` leaves a pinned install on its tag; run `pi install` again with a newer tag to upgrade.
